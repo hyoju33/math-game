@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>쉿! 엄마 온다! - 몰래 게임 사칙연산 대작전</title>
+<link rel="stylesheet" href="./main.css">
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="hud-item" id="lives"></div>
+    <div class="hud-item"><span class="lbl hide-sm">점수</span><span id="score">0</span></div>
+    <div id="gaugeWrap">
+      <div id="gaugeTop"><span id="gaugeLbl">🎮 몰래 게임 집중도</span><span id="comboTxt"></span></div>
+      <div id="gauge"><div id="gaugeFill"></div></div>
+    </div>
+    <div class="hud-item"><span class="lbl hide-sm">⏱</span><span id="timeTxt">01:00</span></div>
+    <span id="levelTag">1단계</span>
+    <button class="icon-btn" id="btnSound" title="소리 켜기/끄기">🔊</button>
+    <button class="icon-btn" id="btnPause" title="일시정지 (Esc)">⏸</button>
+  </div>
+  <div id="stageWrap"><canvas id="cv"></canvas></div>
+  <div id="bottom">
+    <div id="inputBox"><span id="inputText" class="empty">정답 입력 후 Enter!</span><span class="caret"></span></div>
+    <div id="keypad"></div>
+  </div>
+
+  <!-- 시작 화면 -->
+  <div class="screen" id="welcomeScreen">
+    <div class="card">
+      <div class="title"><span class="shh">🤫</span> 쉿! 엄마 온다!</div>
+      <div class="subtitle">몰래 게임 사칙연산 대작전</div>
+      <div class="row welcome-action"><button type="button" id="btnStartGame">🎮 게임 시작</button></div>
+      <div class="opening-controls">
+        <div class="toggle"><button type="button" id="openingToggle" aria-label="오프닝" aria-pressed="true">🎬 오프닝 켜짐</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="startScreen">
+    <div class="card">
+      <div class="title"><span class="shh">🤫</span> 쉿! 엄마 온다!</div>
+      <div class="subtitle">몰래 게임 사칙연산 대작전</div>
+      <div class="story">저녁 먹으며 "오늘은 게임 안 할게요!" 약속하고... 방문을 닫고 몰래 게임기를 켰다!<br>
+        <b>"공부 안 하고 뭐 하니?!"</b> 다가오는 엄마 머리 위 문제를 풀면 <b>📱엄마 폰에 전화</b>가 오고, <b>👶동생이 울고</b>, <b>👨아빠가 불러서</b> 엄마가 돌아간다!</div>
+      <div class="row"><span style="font-weight:900;color:#5a5380">나는 우리 집</span>
+        <div class="toggle" id="childToggle"><button data-c="아들">👦 아들</button><button data-c="딸">👧 딸</button></div>
+      </div>
+      <div class="levels" id="levels"></div>
+      <div class="howto">
+        단계 선택: 버튼 클릭 또는 <kbd>1</kbd>~<kbd>6</kbd> · 시작 스토리는 <kbd>Esc</kbd> 로 건너뛰기<br>
+        숫자 입력 → <kbd>Enter</kbd> 또는 <kbd>Space</kbd> 로 작전 발동 · <kbd>Backspace</kbd> 지우기 · <kbd>Esc</kbd> 일시정지<br>
+        🍗 <b style="color:#c08a00">황금 문제</b>를 맞히면 아빠가 치킨을 사 와서 모든 엄마가 한 번에 물러나요! · 🔥 연속 정답으로 <b style="color:#e0457a">FEVER</b> (5초간 점수 2배 · 하트 보호 · 엄마 대거 등장)<br>
+        ❤️ 엄마가 <b style="color:#e0303f">위험선</b>까지 오면 하트 -1 · 하트 3개가 모두 사라지면 등짝 스매싱!
+      </div>
+      <div class="welcome-back"><button type="button" id="btnWelcomeBack">← 시작 화면</button></div>
+    </div>
+  </div>
+
+  <!-- 오프닝 스토리 -->
+  <div class="screen hidden" id="storyScreen">
+    <div class="story-box">
+      <div class="story-top">
+        <span><span id="storyStep">1 / 7</span> &nbsp;<span id="storyLv">1단계</span></span>
+        <button class="skip-btn" id="btnSkip">건너뛰기 ⏭</button>
+      </div>
+      <div class="story-stage" id="storyStage"><canvas id="storyCv"></canvas><div class="story-cap" id="storyCap"></div></div>
+      <div class="story-dialog" id="storyDialog"><div class="who" id="storyWho"></div><div class="txt" id="storyTxt"></div><div class="nh" id="storyNh">▶</div></div>
+      <div class="story-bottom"><div class="dots" id="storyDots"></div><button class="big-btn primary" id="btnNext">다음 ▶</button></div>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div class="screen hidden" id="pauseScreen">
+    <div class="card" style="max-width:420px;text-align:center">
+      <div class="title" style="font-size:34px">⏸ 잠깐 멈춤</div>
+      <div class="result-msg" style="margin:10px 0 18px">엄마가 화장실 간 사이... 숨 고르기!</div>
+      <div class="row">
+        <button class="big-btn primary" id="btnResume">▶ 계속 몰래 하기</button>
+        <button class="big-btn sub" id="btnQuit">🏠 처음으로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 화면 -->
+  <div class="screen hidden" id="resultScreen">
+    <div class="card">
+      <div class="title" id="resultTitle" style="font-size:clamp(26px,5vw,40px)">💥 등짝 스매싱 & 게임 압수!</div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="stats">
+        <div class="stat"><div class="k">최종 점수</div><div class="v" id="rScore">0</div></div>
+        <div class="stat"><div class="k">최고 기록</div><div class="v" id="rBest">0</div></div>
+        <div class="stat"><div class="k">총 방어 횟수</div><div class="v" id="rDef">0</div></div>
+        <div class="stat"><div class="k">몰래 게임 성공 시간</div><div class="v" id="rTime">00:00</div></div>
+        <div class="stat"><div class="k">최대 콤보</div><div class="v" id="rCombo">0</div></div>
+      </div>
+      <div class="note-title">📒 오답 노트 — 엄마에게 들킨 문제</div>
+      <div class="notes" id="notes"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="big-btn primary" id="btnNextLevel" type="button" hidden>다음 단계 →</button>
+        <button class="big-btn primary" id="btnRetry">🎮 다시 몰래 켜기</button>
+        <button class="big-btn sub" id="btnHome">📚 단계 선택</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./main.js"></script>
+</body>
+</html>
